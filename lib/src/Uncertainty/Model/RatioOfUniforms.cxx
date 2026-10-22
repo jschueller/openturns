@@ -440,10 +440,49 @@ Collection<MultiStart> RatioOfUniforms::initialize()
   return allMultiStarts;
 }
 
+/* Random generator accessor: attach an independent stream to this sampler */
+void RatioOfUniforms::setRandomGenerator(const RandomGenerator & rng)
+{
+  rng_ = rng;
+  hasLocalGenerator_ = true;
+}
+
+RandomGenerator RatioOfUniforms::getRandomGenerator() const
+{
+  return getEffectiveGenerator();
+}
+
+Bool RatioOfUniforms::hasRandomGenerator() const
+{
+  return hasLocalGenerator_;
+}
+
+void RatioOfUniforms::clearRandomGenerator()
+{
+  hasLocalGenerator_ = false;
+}
+
+/* Draw from the local generator if set, else from the global generator */
+const RandomGenerator & RatioOfUniforms::getEffectiveGenerator() const
+{
+  if (hasLocalGenerator_) return rng_;
+  return RandomGenerator::GetGlobalGenerator();
+}
+
+Scalar RatioOfUniforms::generateUniform() const
+{
+  return getEffectiveGenerator().generate();
+}
+
 /* Sample generation */
 Point RatioOfUniforms::getRealization() const
 {
-  return getSample(1)[0];
+  return getRealization(getEffectiveGenerator());
+}
+
+Point RatioOfUniforms::getRealization(const RandomGenerator & rng) const
+{
+  return getSample(1, rng)[0];
 }
 
 Sample RatioOfUniforms::getSample(const UnsignedInteger size) const
@@ -452,8 +491,22 @@ Sample RatioOfUniforms::getSample(const UnsignedInteger size) const
   return getSampleWithTryNumber(size, tryNumber);
 }
 
+Sample RatioOfUniforms::getSample(const UnsignedInteger size,
+                                   const RandomGenerator & rng) const
+{
+  UnsignedInteger tryNumber;
+  return getSampleWithTryNumber(size, tryNumber, rng);
+}
+
 Sample RatioOfUniforms::getSampleWithTryNumber(const UnsignedInteger size,
     UnsignedInteger & tryNumberOut) const
+{
+  return getSampleWithTryNumber(size, tryNumberOut, getEffectiveGenerator());
+}
+
+Sample RatioOfUniforms::getSampleWithTryNumber(const UnsignedInteger size,
+    UnsignedInteger & tryNumberOut,
+    const RandomGenerator & rng) const
 {
   if (!infV_.getSize())
     throw InternalException(HERE) << "Error: RatioOfUniforms was not initialized. Call initialize() to fix it.";
@@ -469,10 +522,10 @@ Sample RatioOfUniforms::getSampleWithTryNumber(const UnsignedInteger size,
     while (!accepted)
     {
       ++tryNumberOut;
-      const Scalar u = supU_ * RandomGenerator::Generate();
+      const Scalar u = supU_ * rng.generate();
       const Scalar ur = std::pow(u, r_);
       for (UnsignedInteger i = 0; i < dimension; ++ i)
-        result[i] = (infV_[i] + (supV_[i] - infV_[i]) * RandomGenerator::Generate()) / ur;
+        result[i] = (infV_[i] + (supV_[i] - infV_[i]) * rng.generate()) / ur;
       try
       {
         accepted = range_.contains(result) && ((1.0 + r_ * dimension) * std::log(u) <= logUnscaledPDF_(result)[0]);

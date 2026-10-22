@@ -120,8 +120,8 @@ void FisherSnedecor::update()
 Point FisherSnedecor::getRealization() const
 {
   // Sample in a fixed order to preserve seeded results across compilers.
-  const Scalar numerator = d2_ * DistFunc::rGamma(0.5 * d1_);
-  const Scalar denominator = d1_ * DistFunc::rGamma(0.5 * d2_);
+  const Scalar numerator = d2_ * DistFunc::rGamma(0.5 * d1_, getEffectiveGenerator());
+  const Scalar denominator = d1_ * DistFunc::rGamma(0.5 * d2_, getEffectiveGenerator());
   return Point(1, numerator / denominator);
 }
 

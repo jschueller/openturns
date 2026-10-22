@@ -107,7 +107,7 @@ Point SklarCopula::getRealization() const
 {
   const UnsignedInteger dimension = getDimension();
   // Special case for independent copula, for improved performance
-  if (hasIndependentCopula()) return RandomGenerator::Generate(dimension);
+  if (hasIndependentCopula()) return generateUniform(dimension);
   Point realization(distribution_.getRealization());
   for (UnsignedInteger i = 0; i < dimension; ++i) realization[i] = marginalCollection_[i].computeCDF(realization[i]);
   return realization;

@@ -24,6 +24,7 @@
 #include "openturns/Collection.hxx"
 #include "openturns/RandomVectorImplementation.hxx"
 #include "openturns/OptimizationAlgorithm.hxx"
+#include "openturns/RandomGenerator.hxx"
 #include "openturns/MultiStart.hxx"
 
 BEGIN_NAMESPACE_OPENTURNS
@@ -105,8 +106,24 @@ public:
   Sample getSample(const UnsignedInteger size) const override;
   Sample getSampleWithTryNumber(const UnsignedInteger size,
                                 UnsignedInteger & tryNumberOut) const;
+  /** Sample generation from an explicit stream (used to forward a distribution local generator) */
+  Point getRealization(const RandomGenerator & rng) const;
+  Sample getSample(const UnsignedInteger size,
+                   const RandomGenerator & rng) const;
+  Sample getSampleWithTryNumber(const UnsignedInteger size,
+                                UnsignedInteger & tryNumberOut,
+                                const RandomGenerator & rng) const;
+
+  /** Random generator accessor: attach an independent stream to this sampler */
+  void setRandomGenerator(const RandomGenerator & rng);
+  RandomGenerator getRandomGenerator() const;
+  Bool hasRandomGenerator() const;
+  void clearRandomGenerator();
 
 protected:
+  /** Draw from the local generator if set, else from the global generator */
+  const RandomGenerator & getEffectiveGenerator() const;
+  Scalar generateUniform() const;
 
 private:
   Function logUnscaledPDF_;
@@ -120,6 +137,9 @@ private:
   OptimizationAlgorithm optimizationAlgorithm_;
   UnsignedInteger candidateNumber_ = 1;
   UnsignedInteger maximumMultiStart_ = 1;
+  /** Local random stream (unset means use the global generator) */
+  mutable RandomGenerator rng_;
+  Bool hasLocalGenerator_ = false;
 }; /* class RatioOfUniforms */
 
 
