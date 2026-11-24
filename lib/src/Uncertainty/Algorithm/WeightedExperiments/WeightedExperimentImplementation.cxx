@@ -152,12 +152,68 @@ Bool WeightedExperimentImplementation::isRandom() const
   return true;
 }
 
+/* Random generator accessor: attach an independent stream to this experiment */
+void WeightedExperimentImplementation::setRandomGenerator(const RandomGenerator & rng)
+{
+  rng_ = rng;
+  hasLocalGenerator_ = true;
+}
+
+RandomGenerator WeightedExperimentImplementation::getRandomGenerator() const
+{
+  return getEffectiveGenerator();
+}
+
+Bool WeightedExperimentImplementation::hasRandomGenerator() const
+{
+  return hasLocalGenerator_;
+}
+
+void WeightedExperimentImplementation::clearRandomGenerator()
+{
+  hasLocalGenerator_ = false;
+}
+
+/* Draw from the local generator if set, else from the global generator */
+const RandomGenerator & WeightedExperimentImplementation::getEffectiveGenerator() const
+{
+  if (hasLocalGenerator_) return rng_;
+  return RandomGenerator::GetGlobalGenerator();
+}
+
+Scalar WeightedExperimentImplementation::generateUniform() const
+{
+  return getEffectiveGenerator().generate();
+}
+
+UnsignedInteger WeightedExperimentImplementation::generateInteger(const UnsignedInteger n) const
+{
+  return getEffectiveGenerator().integerGenerate(n);
+}
+
+Point WeightedExperimentImplementation::generateUniform(const UnsignedInteger size) const
+{
+  return getEffectiveGenerator().generate(size);
+}
+
+Collection<UnsignedInteger> WeightedExperimentImplementation::generateInteger(const UnsignedInteger size,
+    const UnsignedInteger n) const
+{
+  return getEffectiveGenerator().integerGenerate(size, n);
+}
+
 /* Method save() stores the object through the StorageManager */
 void WeightedExperimentImplementation::save(Advocate & adv) const
 {
   ExperimentImplementation::save(adv);
   adv.saveAttribute("distribution_", distribution_);
   adv.saveAttribute("size_", size_);
+  // The local generator is stored only when set, so default archives are unchanged
+  if (hasLocalGenerator_)
+  {
+    adv.saveAttribute("hasLocalGenerator_", hasLocalGenerator_);
+    adv.saveAttribute("localGeneratorState_", rng_.getState().getBuffer());
+  }
 }
 
 /* Method load() reloads the object from the StorageManager */
@@ -166,6 +222,16 @@ void WeightedExperimentImplementation::load(Advocate & adv)
   ExperimentImplementation::load(adv);
   adv.loadAttribute("distribution_", distribution_);
   adv.loadAttribute("size_", size_);
+  if (adv.hasAttribute("hasLocalGenerator_"))
+  {
+    adv.loadAttribute("hasLocalGenerator_", hasLocalGenerator_);
+    if (hasLocalGenerator_)
+    {
+      String buffer;
+      adv.loadAttribute("localGeneratorState_", buffer);
+      rng_.setState(RandomGeneratorState(buffer));
+    }
+  }
 }
 
 END_NAMESPACE_OPENTURNS

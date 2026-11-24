@@ -23,6 +23,7 @@
 
 #include "openturns/WeightedExperimentImplementation.hxx"
 #include "openturns/Matrix.hxx"
+#include "openturns/RandomGenerator.hxx"
 
 BEGIN_NAMESPACE_OPENTURNS
 
@@ -76,6 +77,10 @@ public:
   /** Shuffle the cells. */
   static Matrix ComputeShuffle(const UnsignedInteger dimension,
                                const UnsignedInteger totalSize);
+  /** Shuffle the cells using an explicit random stream. */
+  static Matrix ComputeShuffle(const UnsignedInteger dimension,
+                               const UnsignedInteger totalSize,
+                               const RandomGenerator & rng);
 
   /** Shuffle accessor */
   virtual Matrix getShuffle() const;

@@ -78,14 +78,22 @@ String BootstrapExperiment::__repr__() const
 Sample BootstrapExperiment::generateWithWeights(Point & weights) const
 {
   weights = Point(size_, 1.0 / size_);
-  return sample_.select(GenerateSelection(size_, size_));
+  return sample_.select(GenerateSelection(size_, size_, getEffectiveGenerator()));
 }
 
 /* Selection generation */
 Indices BootstrapExperiment::GenerateSelection(const UnsignedInteger size,
     const UnsignedInteger length)
 {
-  const RandomGenerator::UnsignedIntegerCollection selection(RandomGenerator::IntegerGenerate(size, length));
+  return GenerateSelection(size, length, RandomGenerator::GetGlobalGenerator());
+}
+
+/* Selection generation using an explicit random stream */
+Indices BootstrapExperiment::GenerateSelection(const UnsignedInteger size,
+    const UnsignedInteger length,
+    const RandomGenerator & rng)
+{
+  const RandomGenerator::UnsignedIntegerCollection selection(rng.integerGenerate(size, length));
   return Indices(selection.begin(), selection.end());
 }
 

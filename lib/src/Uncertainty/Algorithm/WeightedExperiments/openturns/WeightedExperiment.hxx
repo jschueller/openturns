@@ -82,6 +82,12 @@ public:
   /** Return the random flag */
   virtual Bool isRandom() const;
 
+  /** Random generator accessor: attach an independent stream to this experiment */
+  void setRandomGenerator(const RandomGenerator & rng);
+  RandomGenerator getRandomGenerator() const;
+  Bool hasRandomGenerator() const;
+  void clearRandomGenerator();
+
 } ; /* class WeightedExperiment */
 
 END_NAMESPACE_OPENTURNS

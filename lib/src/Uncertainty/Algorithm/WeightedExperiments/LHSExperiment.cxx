@@ -122,7 +122,7 @@ Sample LHSExperiment::generateStandard() const
   // To insure that the shuffle has been initialized
   (void) getShuffle();
   SampleImplementation sample(size_, dimension);
-  const Point u(randomShift_ ? RandomGenerator::Generate(size_ * dimension) : Point(size_ * dimension, 0.5));
+  const Point u(randomShift_ ? generateUniform(size_ * dimension) : Point(size_ * dimension, 0.5));
   sample.setData((Point(*shuffle_.getImplementation()) + u) / size_);
   return sample;
 }
@@ -147,6 +147,14 @@ Bool LHSExperiment::isRandom() const
 Matrix LHSExperiment::ComputeShuffle(const UnsignedInteger dimension,
                                      const UnsignedInteger totalSize)
 {
+  return ComputeShuffle(dimension, totalSize, RandomGenerator::GetGlobalGenerator());
+}
+
+/* Shuffle the cells using an explicit random stream. */
+Matrix LHSExperiment::ComputeShuffle(const UnsignedInteger dimension,
+                                     const UnsignedInteger totalSize,
+                                     const RandomGenerator & rng)
+{
   // Preallocate the shuffle
   Matrix result(dimension, totalSize);
   // Initialize the cells shuffle to the identity
@@ -157,7 +165,7 @@ Matrix LHSExperiment::ComputeShuffle(const UnsignedInteger dimension,
   for (UnsignedInteger index = 0; index < totalSize - 1; ++index)
   {
     // For each component of the current realization, compute its new position
-    const RandomGenerator::UnsignedIntegerCollection u(RandomGenerator::IntegerGenerate(dimension, totalSize - index));
+    const RandomGenerator::UnsignedIntegerCollection u(rng.integerGenerate(dimension, totalSize - index));
     // Then swap the corresponding components
     for (UnsignedInteger component = 0; component < dimension; ++component)
     {
@@ -175,7 +183,7 @@ Matrix LHSExperiment::getShuffle() const
 {
   if (alwaysShuffle_ || !isAlreadyComputedShuffle_)
   {
-    shuffle_ = ComputeShuffle(distribution_.getDimension(), size_);
+    shuffle_ = ComputeShuffle(distribution_.getDimension(), size_, getEffectiveGenerator());
     isAlreadyComputedShuffle_ = true;
   }
   return shuffle_;

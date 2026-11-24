@@ -18,3 +18,11 @@ OT_WeightedExperiment_hasUniformWeights_doc
 OT_WeightedExperiment_isRandom_doc
 %feature("docstring") OT::WeightedExperiment::setLevels
 OT_WeightedExperiment_setLevels_doc
+%feature("docstring") OT::WeightedExperiment::setRandomGenerator
+OT_WeightedExperiment_setRandomGenerator_doc
+%feature("docstring") OT::WeightedExperiment::getRandomGenerator
+OT_WeightedExperiment_getRandomGenerator_doc
+%feature("docstring") OT::WeightedExperiment::hasRandomGenerator
+OT_WeightedExperiment_hasRandomGenerator_doc
+%feature("docstring") OT::WeightedExperiment::clearRandomGenerator
+OT_WeightedExperiment_clearRandomGenerator_doc

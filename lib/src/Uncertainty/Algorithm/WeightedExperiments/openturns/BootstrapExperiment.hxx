@@ -22,6 +22,7 @@
 #define OPENTURNS_BOOTSTRAPEXPERIMENT_HXX
 
 #include "openturns/WeightedExperimentImplementation.hxx"
+#include "openturns/RandomGenerator.hxx"
 
 BEGIN_NAMESPACE_OPENTURNS
 
@@ -67,6 +68,10 @@ public:
   /** Selection generation */
   static Indices GenerateSelection(const UnsignedInteger size,
                                    const UnsignedInteger length);
+  /** Selection generation using an explicit random stream */
+  static Indices GenerateSelection(const UnsignedInteger size,
+                                   const UnsignedInteger length,
+                                   const RandomGenerator & rng);
 
 protected:
   Bool equals(const WeightedExperimentImplementation & other) const override;

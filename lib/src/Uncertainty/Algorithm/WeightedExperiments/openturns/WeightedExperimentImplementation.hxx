@@ -24,6 +24,7 @@
 #include "openturns/ExperimentImplementation.hxx"
 #include "openturns/Distribution.hxx"
 #include "openturns/Point.hxx"
+#include "openturns/RandomGenerator.hxx"
 //#include "OrthogonalBasis.hxx"
 
 BEGIN_NAMESPACE_OPENTURNS
@@ -92,6 +93,12 @@ public:
   /** Return isRandom flag */
   virtual Bool isRandom() const;
 
+  /** Random generator accessor: attach an independent stream to this experiment */
+  void setRandomGenerator(const RandomGenerator & rng);
+  RandomGenerator getRandomGenerator() const;
+  Bool hasRandomGenerator() const;
+  void clearRandomGenerator();
+
   /** Method save() stores the object through the StorageManager */
   void save(Advocate & adv) const override;
 
@@ -100,11 +107,26 @@ public:
 
 protected:
 
+  /** Draw from the local generator if set, else from the global generator */
+  Scalar generateUniform() const;
+  UnsignedInteger generateInteger(const UnsignedInteger n) const;
+  Point generateUniform(const UnsignedInteger size) const;
+  Collection<UnsignedInteger> generateInteger(const UnsignedInteger size,
+      const UnsignedInteger n) const;
+#ifndef SWIG
+  /** Accessor to the effective generator (local if set, else global) */
+  const RandomGenerator & getEffectiveGenerator() const;
+#endif
+
   /** Distribution that defines the weights of the experiment */
   Distribution distribution_;
 
   /** The size of the sample to be generated */
   UnsignedInteger size_ = 0;
+
+  /** Local random generator (unset means use the global generator) */
+  mutable RandomGenerator rng_;
+  Bool hasLocalGenerator_ = false;
 
 }; /* class WeightedExperimentImplementation */
 

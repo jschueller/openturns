@@ -25,6 +25,7 @@
 #include "openturns/OrthogonalBasis.hxx"
 #include "openturns/ChristoffelDistribution.hxx"
 #include "openturns/Matrix.hxx"
+#include "openturns/RandomGenerator.hxx"
 #include "openturns/SymmetricMatrix.hxx"
 #include "openturns/Indices.hxx"
 
@@ -149,6 +150,10 @@ private:
   /** Exact volume sample of the given size from the rows of a feature matrix */
   static Indices ComputeVolumeSample(const Matrix & features,
                                      const UnsignedInteger size);
+  /** Exact volume sample using an explicit random stream */
+  static Indices ComputeVolumeSample(const Matrix & features,
+                                     const UnsignedInteger size,
+                                     const RandomGenerator & rng);
 
   /** Raw finite-basis features of a sample, one row per point */
   Matrix computeFeatures(const Sample & sample,

@@ -149,16 +149,16 @@ Sample SimulatedAnnealingLHS::generateWithRestart(const UnsignedInteger nRestart
     {
       LOGDEBUG(OSS() << "Current iteration =" <<  iteration << ", current temperature =" << T);
       // Generate rows & column indexes
-      const UnsignedInteger columnIndex = RandomGenerator::IntegerGenerate(standardOptimalDesign.getDimension());
-      const UnsignedInteger row1 = RandomGenerator::IntegerGenerate(standardOptimalDesign.getSize());
-      const UnsignedInteger row2 = RandomGenerator::IntegerGenerate(standardOptimalDesign.getSize());
+      const UnsignedInteger columnIndex = generateInteger(standardOptimalDesign.getDimension());
+      const UnsignedInteger row1 = generateInteger(standardOptimalDesign.getSize());
+      const UnsignedInteger row2 = generateInteger(standardOptimalDesign.getSize());
       if (row1 == row2) continue;
       // WARNING: bernoulliTrial is computed here and not in the else clause below to avoid
       //          numerical discrepancies between x86 and x86_64.  When optimalValue and
       //          newCriterion are almost equal, architectures may go to different
       //          branches.  In order to have the same random generator state,
-      //          RandomGenerator::Generate() is called here.
-      const Scalar bernoulliTrial = RandomGenerator::Generate();
+      //          generateUniform() is called here.
+      const Scalar bernoulliTrial = generateUniform();
       const Scalar newCriterion = spaceFilling_.perturbLHS(standardOptimalDesign, optimalValue, row1, row2, columnIndex);
       Scalar criteriaDifference = 1.0;
       // In case of minimization, we hope newCiterion to be less or equal than current optimalValue

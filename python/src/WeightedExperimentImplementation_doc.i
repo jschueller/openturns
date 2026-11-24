@@ -242,3 +242,63 @@ levels : sequence of int
 %enddef
 %feature("docstring") OT::WeightedExperimentImplementation::setLevels
 OT_WeightedExperiment_setLevels_doc
+
+// ---------------------------------------------------------------------
+
+%define OT_WeightedExperiment_setRandomGenerator_doc
+"Attach an independent random stream to the experiment.
+
+Parameters
+----------
+rng : :class:`~openturns.RandomGenerator`
+    Independent random generator, typically obtained from :meth:`~openturns.RandomGenerator.spawn`.
+
+Notes
+-----
+When no generator is attached, sampling uses the global generator.
+Attaching a generator isolates the experiment stream from the global
+stream and from other experiments, which is useful for parallel
+simulations. The generator state is saved and loaded with the
+experiment.
+"
+%enddef
+%feature("docstring") OT::WeightedExperimentImplementation::setRandomGenerator
+OT_WeightedExperiment_setRandomGenerator_doc
+
+// ---------------------------------------------------------------------
+
+%define OT_WeightedExperiment_getRandomGenerator_doc
+"Get the effective random generator of the experiment.
+
+Returns
+-------
+rng : :class:`~openturns.RandomGenerator`
+    The attached generator, or a copy of the current global generator
+    state when none is attached.
+"
+%enddef
+%feature("docstring") OT::WeightedExperimentImplementation::getRandomGenerator
+OT_WeightedExperiment_getRandomGenerator_doc
+
+// ---------------------------------------------------------------------
+
+%define OT_WeightedExperiment_hasRandomGenerator_doc
+"Tell whether an independent random stream is attached.
+
+Returns
+-------
+hasGenerator : bool
+    Whether :meth:`setRandomGenerator` was called.
+"
+%enddef
+%feature("docstring") OT::WeightedExperimentImplementation::hasRandomGenerator
+OT_WeightedExperiment_hasRandomGenerator_doc
+
+// ---------------------------------------------------------------------
+
+%define OT_WeightedExperiment_clearRandomGenerator_doc
+"Detach the independent random stream, back to the global generator.
+"
+%enddef
+%feature("docstring") OT::WeightedExperimentImplementation::clearRandomGenerator
+OT_WeightedExperiment_clearRandomGenerator_doc

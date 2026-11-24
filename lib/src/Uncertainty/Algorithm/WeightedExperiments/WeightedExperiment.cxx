@@ -114,4 +114,26 @@ Bool WeightedExperiment::isRandom() const
   return getImplementation()->isRandom();
 }
 
+void WeightedExperiment::setRandomGenerator(const RandomGenerator & rng)
+{
+  copyOnWrite();
+  getImplementation()->setRandomGenerator(rng);
+}
+
+RandomGenerator WeightedExperiment::getRandomGenerator() const
+{
+  return getImplementation()->getRandomGenerator();
+}
+
+Bool WeightedExperiment::hasRandomGenerator() const
+{
+  return getImplementation()->hasRandomGenerator();
+}
+
+void WeightedExperiment::clearRandomGenerator()
+{
+  copyOnWrite();
+  getImplementation()->clearRandomGenerator();
+}
+
 END_NAMESPACE_OPENTURNS

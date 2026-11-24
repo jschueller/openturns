@@ -255,7 +255,7 @@ Sample ChristoffelSubsampleExperiment::generateWithWeights(Point & weightsOut) c
   Indices order(IdentityIndices(size_));
   for (UnsignedInteger i = size_; i > 1; --i)
   {
-    const UnsignedInteger j = RandomGenerator::IntegerGenerate(i);
+    const UnsignedInteger j = generateInteger(i);
     std::swap(order[i - 1], order[j]);
   }
   Sample permuted(size_, distribution_.getDimension());
@@ -302,7 +302,7 @@ Sample ChristoffelSubsampleExperiment::generateWithWeights(const Sample & suppli
     }
     // Exact volume sample of the target size from the supplied candidates.
     const Matrix features(computeFeatures(suppliedSample));
-    const Indices kept(ComputeVolumeSample(features, size_));
+    const Indices kept(ComputeVolumeSample(features, size_, getEffectiveGenerator()));
     Sample design(size_, distribution_.getDimension());
     design.setDescription(distribution_.getDescription());
     for (UnsignedInteger i = 0; i < size_; ++i) design[i] = suppliedSample[kept[i]];
@@ -328,7 +328,7 @@ Sample ChristoffelSubsampleExperiment::generateWithWeights(const Sample & suppli
   Indices suffixOrder(IdentityIndices(size_ - suppliedSize));
   for (UnsignedInteger i = suffixOrder.getSize(); i > 1; --i)
   {
-    const UnsignedInteger j = RandomGenerator::IntegerGenerate(i);
+    const UnsignedInteger j = generateInteger(i);
     std::swap(suffixOrder[i - 1], suffixOrder[j]);
   }
   Sample permuted(size_, distribution_.getDimension());
@@ -470,7 +470,7 @@ Sample ChristoffelSubsampleExperiment::drawProjectionDPP(const UnsignedInteger s
         Scalar acceptance = residual / norm2;
         if (!std::isfinite(acceptance)) continue;
         acceptance = std::min(1.0, std::max(0.0, acceptance));
-        if (RandomGenerator::Generate() >= acceptance) continue;
+        if (generateUniform() >= acceptance) continue;
       }
     }
     for (UnsignedInteger j = 0; j < dimension; ++j) acceptedFeatures(j, accepted) = feature[j];
@@ -621,6 +621,13 @@ SymmetricMatrix ChristoffelSubsampleExperiment::ComputeGramian(const Matrix & fe
 Indices ChristoffelSubsampleExperiment::ComputeVolumeSample(const Matrix & features,
     const UnsignedInteger size)
 {
+  return ComputeVolumeSample(features, size, RandomGenerator::GetGlobalGenerator());
+}
+
+Indices ChristoffelSubsampleExperiment::ComputeVolumeSample(const Matrix & features,
+    const UnsignedInteger size,
+    const RandomGenerator & rng)
+{
   const UnsignedInteger candidateSize = features.getNbRows();
   const UnsignedInteger dimension = features.getNbColumns();
   if (size == 0) throw InvalidArgumentException(HERE) << "Error: expected a positive volume sample size.";
@@ -688,7 +695,7 @@ Indices ChristoffelSubsampleExperiment::ComputeVolumeSample(const Matrix & featu
     if (!(total > 0.0) || !std::isfinite(total))
       throw InternalException(HERE) << "Error: null removal probability in volume sampling, the candidate feature matrix is numerically rank deficient.";
 
-    const Scalar target = RandomGenerator::Generate() * total;
+    const Scalar target = rng.generate() * total;
     UnsignedInteger position = remainingSize - 1;
     Scalar cumulative = 0.0;
     for (UnsignedInteger i = 0; i < remainingSize; ++i)

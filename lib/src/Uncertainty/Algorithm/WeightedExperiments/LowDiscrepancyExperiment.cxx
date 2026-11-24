@@ -211,7 +211,7 @@ Sample LowDiscrepancyExperiment::generateWithWeights(Point & weights) const
   Scalar tmp = -1.0;
   if (randomize_)
   {
-    const Point shift(RandomGenerator::Generate(dimension));
+    const Point shift(generateUniform(dimension));
     for (UnsignedInteger i = 0; i < size_; ++ i)
     {
       for (UnsignedInteger j = 0; j < dimension; ++ j)
